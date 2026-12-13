@@ -22,18 +22,28 @@
                 <p style="text-align: left;">
                     Hello! I am a PhD student at Stanford, currently researching how to do deep learning when compute is infinite relative to data. I am fortunate to be advised by <a href="https://cs.stanford.edu/~pliang/">Percy Liang</a> and <a href="https://thashim.github.io/">Tatsunori Hashimoto</a>. I previously studied CS at CMU, fortunate to be advised by <a href="https://www.cs.cmu.edu/~aditirag/">Aditi Raghunathan</a>.
                 </p>
-
-                <br>
-
-                <p><img src="images/alchemy_mock.png" alt="" style="height:1.3em; width:auto; vertical-align:middle;"> In Fall 2026, Tatsu and I are teaching <a href="https://deep-learning-alchemy.github.io/">Deep Learning Alchemy</a>, a new introduction to deep learning where students design experiments to probe empirical phenomena and test their understanding by predicting experiment outcomes. Consider taking it or following along at home!</p>
             </section>
 
             <section>
-                <h3>Papers</h3>
+                <h3>
+                    Papers
+                    <span id="paper-filters">
+                        <button type="button" id="trueButton" aria-controls="papers">Selected</button>
+                        <button type="button" id="falseButton" aria-controls="papers">All</button>
+                    </span>
+                </h3>
                 <div id="papers">
                     <!-- papers generated from papers.js -->
                 </div>
             </section>
+            <h3>Teaching</h3>
+            <ul class="post-list">
+                <li>💜 Instructor/co-creator for <a href="https://deep-learning-alchemy.github.io/">Deep Learning Alchemy</a> (Fall 2026)</li>
+                <li>Instructor for <a href="https://hypefortypes.github.io/">Hype for Types</a> (Spring 2022, Fall 2022)</li>
+                <li>TA for Functional Programming (Spring 2021, Spring 2022)</li>
+                <li>TA for Algorithm Design/Analysis (Fall 2022)</li>
+                <li>TA for Mathematical Foundations for CS (Fall 2021)</li>
+            </ul>
             <h3>Content</h3>
             <p>Fresh work/ideas</p>
             <ul class="post-list">
@@ -64,7 +74,7 @@
                 <li><a href="writing/algo-info-theory.html">Algorithmic Information Theory (Interestingness Part 1)</a></li>
                 <li><a href="writing/kde.html"> Asymptotic Efficiency of Kernel Density Estimation</a></li>
                 <li><a href="writing/divergences.html">💜 Pre-training and RL as minimizing KL</a></li>
-                <li><a href="writing/off-policy-rl.html">💜 Off-policy RL</a></li>
+                <li><a href="writing/off-policy-rl.html">Off-policy RL</a></li>
                 <li><a href="writing/double-descent.html">Some Intuition Behind Double Descent</a></li>
                 <li><a href="writing/optimal-control.html">Linear Policies are Optimal (for simple dynamics and costs)</a></li>
                 <li><a href="writing/thermo.html">Second Law of Thermodynamics</a></li>
@@ -78,20 +88,13 @@
                 <li><a href="https://github.com/kothasuhas/lm-data-challenge">Language Data Ordering and Filtering</a></li>
                 <li><a href="https://github.com/kothasuhas/predicting-emergence">Emergence as Prediction Across Scale</a></li>
             </ul>
-            <h3>Teaching</h3>
-            <ul class="post-list">
-                <li>Instructor/co-creator for <a href="https://deep-learning-alchemy.github.io/">Deep Learning Alchemy</a> (Fall 2026)</li>
-                <li>Instructor for <a href="https://hypefortypes.github.io/">Hype for Types</a> (Spring 2022, Fall 2022)</li>
-                <li>TA for Functional Programming (Spring 2021, Spring 2022)</li>
-                <li>TA for Algorithm Design/Analysis (Fall 2022)</li>
-                <li>TA for Mathematical Foundations for CS (Fall 2021)</li>
-            </ul>
+
         </div>
         <div class="column right">
             <img src="images/Suhas_Kotha.jpg" style="max-width: 100%; height: auto;" class="pfp">
             <br>
             <p>kotha@stanford.edu</p>
-            <p style="text-align: left; font-size: 0.65em;"><a href="files/Suhas_Kotha_Resume.pdf">[resume]</a> <a href="https://scholar.google.com/citations?hl=en&user=uocljD4AAAAJ">[google scholar]</a></p>
+            <p style="text-align: left; font-size: 0.65em;"><a href="files/Suhas_Kotha_Resume.pdf">[resume]</a> <a href="https://scholar.google.com/citations?hl=en&user=uocljD4AAAAJ&view_op=list_works&authuser=1&sortby=pubdate">[google scholar]</a></p>
         </div>
     </div>
     <script type="text/javascript" src="js/post.js"></script>

@@ -1,29 +1,45 @@
-let showOnlySelected = true;
-
-function renderPapers() {
+function renderPapers(showOnlySelected) {
     function generatePaperHTML(title, authors, conference, link, codeLink, selected) {
+        if (showOnlySelected && !selected) {
+            return '';
+        }
         if (codeLink != "NA") {
             codeLinkTag = `<a href="${codeLink}">[code]</a>`
         } else {
             codeLinkTag = ``
         }
-        // Add purple heart for previously selected papers
         const heartPrefix = selected ? "💜 " : "";
         const year = conference.match(/\b\d{4}\b/)?.[0];
         return `
             <p style="text-align: left"><a href="${link}">${heartPrefix}${title}</a></p>
             <p style="font-size:0.6em">
                 ${authors.join(', ')}${year ? `; ${year}` : ''}
-            </p> <br> `;
+            </p>`;
     }
 
     // make a list of papers
     let papers = [
         generatePaperHTML(
-            "💜 Pre-training under infinite compute", 
+            "Pre-training under infinite compute",
             ["Konwoo Kim<sup>∞</sup>", "Suhas Kotha<sup>∞</sup>", "Percy Liang", "Tatsunori Hashimoto"], 
             "ICLR 2026 (Oral)", 
             "https://arxiv.org/abs/2509.14786",
+            "https://github.com/marin-community/marin/tree/suhas/data-efficiency",
+            true
+        ),
+        generatePaperHTML(
+            "Generative Curation Yields Bigger and Better Data for Pretraining LLMs",
+            ["Michael J Ryan", "William Held", "Suhas Kotha", "Yejin Choi", "Diyi Yang", "Percy Liang"],
+            "Preprint 2026",
+            "https://arxiv.org/abs/2612.02061",
+            "https://github.com/marin-community/marin/tree/suhas/data-efficiency",
+            false
+        ),
+        generatePaperHTML(
+            "Rewriting Scaling Laws for Synthetic Data",
+            ["Nick Roberts<sup>*</sup>", "Ahmed Ahmed<sup>*</sup>", "Suhas Kotha", "Percy Liang", "Yu Wang", "Alex Renda", "Nitya Mani"],
+            "Preprint 2026",
+            "https://arxiv.org/abs/2610.31867",
             "https://github.com/marin-community/marin/tree/suhas/data-efficiency",
             false
         ),
@@ -93,14 +109,5 @@ function renderPapers() {
         ),
     ];
 
-    document.getElementById('papers').innerHTML = '';
-    
-    for (let i = 0; i < papers.length; i++) {
-        document.getElementById('papers').innerHTML += papers[i];
-        if (i == papers.length - 1) {
-            document.getElementById('papers').innerHTML = document.getElementById('papers').innerHTML.slice(0,-6)
-        }
-    }
+    document.getElementById('papers').innerHTML = papers.filter(Boolean).join(' <br> ');
 }
-
-renderPapers()

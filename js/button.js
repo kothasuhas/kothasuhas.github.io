@@ -1,22 +1,20 @@
-setActive(true);
+const selectedPapersButton = document.getElementById('trueButton');
+const allPapersButton = document.getElementById('falseButton');
 
-document.getElementById('trueButton').addEventListener('click', function() {
-    setActive(true);
+selectedPapersButton.addEventListener('click', function() {
+    showPapers(true);
 });
 
-document.getElementById('falseButton').addEventListener('click', function() {
-    setActive(false);
+allPapersButton.addEventListener('click', function() {
+    showPapers(false);
 });
 
-function setActive(isTrue) {
-    const trueButton = document.getElementById('trueButton');
-    const falseButton = document.getElementById('falseButton');
-
-    if (isTrue) {
-        trueButton.classList.add('active');
-        falseButton.classList.remove('active');
-    } else {
-        falseButton.classList.add('active');
-        trueButton.classList.remove('active');
-    }
+function showPapers(showOnlySelected) {
+    selectedPapersButton.classList.toggle('active', showOnlySelected);
+    allPapersButton.classList.toggle('active', !showOnlySelected);
+    selectedPapersButton.setAttribute('aria-pressed', String(showOnlySelected));
+    allPapersButton.setAttribute('aria-pressed', String(!showOnlySelected));
+    renderPapers(showOnlySelected);
 }
+
+showPapers(true);
