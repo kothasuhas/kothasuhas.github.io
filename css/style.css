@@ -256,6 +256,14 @@ li {
     margin-right: 15%;
 }
 
+.curryblock pre {
+    overflow-x: auto;
+}
+
+.curryblock pre code {
+    font-size: 1em;
+}
+
 body, button {
     font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif;
 }
@@ -276,12 +284,8 @@ body, button {
     text-align: left;
 }
 
-/* Center only specific elements within blog-post */
 .blog-post > h1,
-.blog-post > p[style*="text-align: center"] {
-    text-align: center;
-}
-
+.blog-post > p[style*="text-align: center"],
 .blog-post > figure {
     text-align: center;
 }
@@ -289,6 +293,100 @@ body, button {
 .blog-post .math {
     margin-top: 0;
     overflow-x: scroll;
+}
+
+.published-post .blog-post {
+    --prose-width: 680px;
+    margin-inline: 0 auto;
+}
+
+body.published-post {
+    padding-inline: max(2em, calc((100% - 960px) / 2));
+}
+
+.published-post .blog-post > :where(h1, h2, h3, h4, p:not(.math), ul, ol) {
+    box-sizing: border-box;
+    max-width: var(--prose-width);
+    margin-inline: 0 auto;
+}
+
+.published-post .blog-post > h1,
+.published-post .blog-post > .post-date {
+    text-align: left;
+}
+
+.published-post .blog-post > h1 {
+    overflow-wrap: anywhere;
+}
+
+/* Older posts set the date and byline alignment inline. */
+.published-post .blog-post > p[style="text-align: center;"] {
+    text-align: left !important;
+}
+
+.published-post .blog-post > figure {
+    max-width: var(--prose-width);
+    margin-inline: 0;
+}
+
+.published-post .blog-post > figure:is(.figure-wide, :has(> img ~ img)) {
+    max-width: 100%;
+    text-align: left;
+}
+
+.published-post .blog-post > figure > img {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.published-post .blog-post > figure:not(:has(> img ~ img)) > img {
+    display: block;
+    margin-inline: auto;
+}
+
+.published-post .blog-post > figure.figure-wide > img {
+    margin-inline-start: 0;
+}
+
+.published-post .blog-post > figure > figcaption {
+    max-width: var(--prose-width);
+    margin-block-start: 0.5em;
+    text-align: left;
+}
+
+.published-post .blog-post .math {
+    width: max-content;
+    min-width: min(100%, var(--prose-width));
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* MathJax 2 gives numbered displays a full-width frame for the equation tag. */
+.published-post .blog-post .math:has(.MathJax_CHTML.mjx-full-width) {
+    width: min(100%, var(--prose-width));
+}
+
+/* Some legacy posts use inline TeX delimiters in standalone math blocks. */
+.published-post .blog-post .math > :is(.MathJax_CHTML, mjx-container:not([display])) {
+    display: block;
+    width: max-content;
+    margin-inline: auto;
+}
+
+.sample-budget-table {
+    width: min(100%, 640px);
+    margin-inline: auto;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.sample-budget-table col:first-child {
+    width: 22%;
+}
+
+.sample-budget-table td:not(:first-child) p {
+    text-align: center;
 }
 
 button {
@@ -313,6 +411,22 @@ button {
         margin: 0 auto;
         border-radius: 0;
         min-height: 100%;
+    }
+
+    body.published-post {
+        padding-inline: 20px;
+    }
+
+    .sample-budget-table td:not(:first-child) p {
+        font-size: clamp(0.55em, 4vw, 0.65em);
+    }
+
+    .published-post .blog-post > figure:has(> img ~ img) > img {
+        display: block;
+        width: auto !important;
+        max-width: 100% !important;
+        height: auto !important;
+        margin: 0 auto 0.5em;
     }
 
     .highlight {
