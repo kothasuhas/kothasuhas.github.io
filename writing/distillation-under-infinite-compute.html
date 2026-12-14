@@ -7,6 +7,7 @@
     <meta name="description" content="Distillation under infinite compute and data">
     <meta name="author" content="Suhas Kotha">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="icon" type="image/png" href="../images/hex_rows.png">
     <style id="autogen"></style>
@@ -91,11 +92,11 @@
 
         <br>
 
-        <p>We were researching what algorithms achieve optimal data efficiency. Many algorithms can achieve an asymptotic data efficiency rate of 1/n: linear regression, Solomonoff induction, etc. Meanwhile, there are many problems with lower bounds preventing 1/n data efficiency rates, such as Kernel Density Estimation with a slowly decaying spectrum. Empirically, prior estimates of this exponent suggest 1/n^0.23 for infinite compute training algorithms (CITE).</p>
+        <p>We were researching what algorithms achieve optimal data efficiency. Many algorithms can achieve an asymptotic data efficiency rate of \(\frac{1}{n}\): linear regression, Solomonoff induction, etc. Meanwhile, there are many problems with lower bounds preventing \(\frac{1}{n}\) data efficiency rates, such as Kernel Density Estimation with a slowly decaying spectrum. Empirically, prior estimates of this exponent suggest \(\frac{1}{n^{0.23}}\) for infinite compute training algorithms (<cite><a href="https://arxiv.org/abs/2509.14786">Kim et al, 2025</a></cite>).</p>
 
         <br>
 
-        <p>Though there isn't a clear boundary for problems with 1/n algorithms, there is an intuitive separation governed by when the target distribution has finite description length. For example, linear regression is Bayesian inference over finite-dimensional linear hypothesis, Solomonoff induction is over finite-length programs, and KDE is over infinite-dimensional models (unless the spectra is somehow nice). This led us to the following conceptual question:</p>
+        <p>Though there isn't a clear boundary for problems with \(\frac{1}{n}\) algorithms, there is an intuitive separation governed by when the target distribution has finite description length. For example, linear regression is Bayesian inference over finite-dimensional linear hypothesis, Solomonoff induction is over finite-length programs, and KDE is over infinite-dimensional models (unless the spectra is somehow nice). This led us to the following conceptual question:</p>
 
         <br>
 
@@ -103,7 +104,7 @@
 
         <br>
 
-        <p>However, when a modality has finite context L and finite vocab size V, we are guaranteed that the distribution is finite: in the worst case it can be described as a V^L multinomial over all possible sequences. Therefore, it is more interesting to ask for the description length of a distribution assuming it is finite.</p>
+        <p>However, when a modality has finite context \(L\) and finite vocab size \(V\), we are guaranteed that the distribution is finite: in the worst case it can be described as a \(V^L\) multinomial over all possible sequences. Therefore, it is more interesting to ask for the description length of a distribution assuming it is finite.</p>
 
         <br>
 
@@ -111,11 +112,11 @@
 
         <br>
 
-        <p style="text-align: center"><em>“For data distribution D and fixed model architecture with parameter count P, what is the lowest loss this model can get?”</em></p>
+        <p style="text-align: center"><em>“For data distribution \(D\) and fixed model architecture with parameter count \(P\), what is the lowest loss this model can get?”</em></p>
 
         <br>
 
-        <p>Under this format, it should be clear that our challenge is a slice of this problem statement when we know D itself can be written with at most P parameters and zero loss is achievable.</p>
+        <p>Under this format, it should be clear that our challenge is a slice of this problem statement when we know \(D\) itself can be written with at most \(P\) parameters and zero loss is achievable.</p>
 
         <br>
 
@@ -126,6 +127,8 @@
         <p>Thank you for reading, and feel free to reach out with any questions or thoughts!</p>
 
         <br>
+
+        <p><i>Acknowledgements: Thank you to Kaiyue Wen, Andrew Ilyas, Steven Cao, and Minhak Song for helpful discussions.</i></p>
 
         <script src="../js/post.js"></script>
 
