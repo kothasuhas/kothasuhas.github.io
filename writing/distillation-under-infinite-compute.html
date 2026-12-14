@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" id="html">
+
+<head>
+    <meta charset="utf-8">
+    <title>Distillation under infinite compute and data</title>
+    <meta name="description" content="Distillation under infinite compute and data">
+    <meta name="author" content="Suhas Kotha">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="icon" type="image/png" href="../images/hex_rows.png">
+    <style id="autogen"></style>
+</head>
+
+<body class="published-post" style="max-width: 100%; margin: 0 auto;">
+    <p><a href="../index.html">Home</a></p>
+    <article class="blog-post">
+        <br>
+        <h1>Distillation under infinite compute and data</h1>
+        <br>
+
+        <p><a href="https://github.com/kothasuhas/infinite_compute_distillation">Code for challenge</a></p>
+
+        <br>
+
+        <p>Can you train a student model to imitate a teacher model with the same architecture given unlimited compute/samples? Beyond implications for optimization and distillation, solving this challenge may allow us to answer whether natural data distributions admit finite description length.</p>
+
+        <h3>Challenge</h3>
+
+        <p>We first train a 30M parameter transformer on context length 16 DCLM data and fix it as our target distribution.</p>
+
+        <br>
+
+        <p>We want to train a student model of the exact same architecture as the target on samples from the target distribution. The student is allowed infinite samples from the target distribution as well as infinite training compute. We will disallow access to model internals (e.g. logits, weights, activations) though you are allowed to train surrogate teachers as an intermediate step.</p>
+
+        <br>
+
+        <p>Our goal is to achieve the lowest KL (i.e. cross-entropy minus teacher entropy) on the target distribution, asking</p>
+
+        <br>
+
+        <p style="text-align: center"><em>Does our learning algorithm get zero error when there is no bottleneck on capacity, data, and compute?</em></p>
+
+        <br>
+
+        <p>This problem setting has been considered before in prior theory papers such as <cite><a href="https://proceedings.mlr.press/v70/tian17a.html">Tian et al, 2017</a></cite>, <cite><a href="https://proceedings.mlr.press/v80/safran18a/safran18a.pdf">Safran and Shamir, 2018</a></cite>, <cite><a href="https://arxiv.org/abs/2304.12794">Martinelli et al, 2023</a></cite>, etc. (Thanks Kaiyue for these pointers) Our novelty will be in the empirical treatment and later connection to description length in <a href="#motivation">Motivation</a>.</p>
+
+        <h3>Implications</h3>
+
+        <ol>
+            <li>Optimization: The challenge isolates the importance of optimization without any additional concerns of architecture expressivity and noise floors.</li>
+            <li>Distillation: Algorithms that perform well on this benchmark may transfer to more natural distillation settings. Also, there is a straightforward modification of changing teacher/student size, though this doesn't come with the guarantee of realizability.</li>
+            <li>Estimating parameter count: This challenge is a subpart of a larger research question described in <a href="#motivation">Motivation</a>. If your algorithm is correctly not overfit to the specific challenge, let's use it!</li>
+        </ol>
+
+        <h3>Baselines</h3>
+
+        <p>In principle, since the student and teacher model have the same architecture, the student should be able to achieve zero loss. Surprisingly, the natural distillation approach appears to fail under infinite compute and data.</p>
+
+        <br>
+
+        <p>In Figure 1, we show what loss an AdamW recipe achieves at five different horizons with tuned learning rates. Though loss monotonically decreases in the training horizon, a simple scaling law shows that the loss plateaus at 0.066 instead of 0.</p>
+
+        <figure>
+            <img src="../images/distillation-under-infinite-compute/adamw.png" alt="AdamW: tuning learning rate per token budget and KL vs. token budget" width="3563" height="1565" style="width: 100%;">
+            <figcaption style="font-style: italic;">Figure 1: Distillation with increasing tokens using tuned LR AdamW</figcaption>
+        </figure>
+
+        <p>Simple modifications on top of this algorithm such as using Muon and Hyperball bring down this asymptote slightly to 0.045 but don't address the fundamental issue.</p>
+
+        <figure>
+            <img src="../images/distillation-under-infinite-compute/muonh.png" alt="MuonH: tuning learning rate per token budget and KL vs. token budget" width="3563" height="1565" style="width: 100%;">
+            <figcaption style="font-style: italic;">Figure 2: Distillation with increasing tokens using tuned LR MuonH</figcaption>
+        </figure>
+
+        <p>We can also cheat a little bit by introducing logits. This reduces the AdamW asymptote 0.0340 but also doesn't fully solve the issue.</p>
+
+        <figure>
+            <img src="../images/distillation-under-infinite-compute/adamw-with-logits.png" alt="AdamW with logits: tuning learning rate per token budget and KL vs. token budget" width="3563" height="1565" style="width: 100%;">
+            <figcaption style="font-style: italic;">Figure 3: Distillation with increasing tokens using tuned LR AdamW with logits</figcaption>
+        </figure>
+
+        <h3 id="motivation">Motivation</h3>
+
+        <p>The original motivation is a little roundabout.</p>
+
+        <br>
+
+        <p>We were researching what algorithms achieve optimal data efficiency. Many algorithms can achieve an asymptotic data efficiency rate of 1/n: linear regression, Solomonoff induction, etc. Meanwhile, there are many problems with lower bounds preventing 1/n data efficiency rates, such as Kernel Density Estimation with a slowly decaying spectrum. Empirically, prior estimates of this exponent suggest 1/n^0.23 for infinite compute training algorithms (CITE).</p>
+
+        <br>
+
+        <p>Though there isn't a clear boundary for problems with 1/n algorithms, there is an intuitive separation governed by when the target distribution has finite description length. For example, linear regression is Bayesian inference over finite-dimensional linear hypothesis, Solomonoff induction is over finite-length programs, and KDE is over infinite-dimensional models (unless the spectra is somehow nice). This led us to the following conceptual question:</p>
+
+        <br>
+
+        <p style="text-align: center"><em>“Does a natural data distribution admit a finite description”</em></p>
+
+        <br>
+
+        <p>However, when a modality has finite context L and finite vocab size V, we are guaranteed that the distribution is finite: in the worst case it can be described as a V^L multinomial over all possible sequences. Therefore, it is more interesting to ask for the description length of a distribution assuming it is finite.</p>
+
+        <br>
+
+        <p>We can empirically operationalize this research question by grounding description length in transformers and scaling, asking</p>
+
+        <br>
+
+        <p style="text-align: center"><em>“For data distribution D and fixed model architecture with parameter count P, what is the lowest loss this model can get?”</em></p>
+
+        <br>
+
+        <p>Under this format, it should be clear that our challenge is a slice of this problem statement when we know D itself can be written with at most P parameters and zero loss is achievable.</p>
+
+        <br>
+
+        <p>If we obtain an algorithm that can answer our empirical question (at the minimum passing our challenge), we can use the algorithm to estimate the tradeoff between representation capacity and loss on MNIST. In addition to the implications for distillation and optimization algorithms, building this tradeoff would give some insight into how complex our underlying data distributions actually are.</p>
+
+        <script src="../js/post.js"></script>
+
+        <!-- TODOs: maybe mention infinite/finite capacity connection -->
+    </article>
+</body>
+
+</html>
