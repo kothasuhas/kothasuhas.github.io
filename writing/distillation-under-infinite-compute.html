@@ -3,8 +3,8 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Distillation under infinite compute and data</title>
-    <meta name="description" content="Distillation under infinite compute and data">
+    <title>Estimating a distribution’s description length</title>
+    <meta name="description" content="Estimating a distribution’s description length">
     <meta name="author" content="Suhas Kotha">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
@@ -17,10 +17,12 @@
     <p><a href="../index.html">Home</a></p>
     <article class="blog-post">
         <br>
-        <h1>Distillation under infinite compute and data</h1>
+        <h1>Estimating a distribution’s description length</h1>
+
         <br>
 
         <p><i>with Konwoo Kim<sup>∞</sup>, Tatsu Hashimoto, Percy Liang</i></p>
+
         <p style="font-size: x-small"><i>equal contribution and advising</i></p>
 
         <br>
@@ -29,35 +31,67 @@
 
         <br>
 
-        <p>Can you train a student model to imitate a teacher model with the same architecture given unlimited compute/samples? Beyond implications for optimization and distillation, solving this challenge may allow us to answer whether natural data distributions admit finite description length.</p>
+        <p>TLDR: We share an empirical formalization of estimating a distribution’s description length using an infinite compute distillation algorithm. Unfortunately, naive distillation algorithms are suboptimal under infinite compute, demonstrated via a simple exercise distilling a teacher into a student of the same architecture.</p>
 
-        <h3>Challenge</h3>
+        <h3 id="motivation">Problem statement</h3>
 
-        <p>We first train a 30M parameter transformer on context length 16 DCLM data and fix it as our target distribution.</p>
-
-        <br>
-
-        <p>We want to train a student model of the exact same architecture as the target on samples from the target distribution. The student is allowed infinite samples from the target distribution as well as infinite training compute. We will disallow access to model internals (e.g. logits, weights, activations) though you are allowed to train surrogate teachers as an intermediate step.</p>
+        <p>Though we can train on natural data, we can’t easily determine its inherent complexity. Kolmogorov complexity (link prior intro) offers a natural definition of complexity: what is the shortest program that can calculate the distribution’s likelihood for a sample?</p>
 
         <br>
 
-        <p>Our goal is to achieve the lowest KL (i.e. cross-entropy minus teacher entropy) on the target distribution, asking</p>
+        <p>Unfortunately, since Kolmogorov complexity is generally defined with respect to programs on a Turing machine, calculating the complexity runs into the Halting problem and is an incomputable task. To make progress on this question, we formulate an empirical approach grounded in neural networks instead of Turing machines:</p>
 
         <br>
 
-        <p style="text-align: center"><em>Can our learning algorithm get zero error when there is no bottleneck on capacity, data, and compute?</em></p>
+        <p style="text-align: center"><em>“What is the smallest parameter count of a transformer with zero loss on distribution \(D\)?”</em></p>
+
+        <br>
+
+        <p>[TODO footnote on how we know its finite because of \(V^L\) lookup table]</p>
+
+        <br>
+
+        <p>Unfortunately, this new formalization does not immediately imply a tractable solution since the worst case may involve exhaustive enumeration. To alleviate the need of spending exorbitant compute, we convert the problem statement into the limit of a scaling law for a strong distillation algorithm:</p>
+
+        <br>
+
+        <p style="text-align: center"><em>“What is the lowest loss of a fixed architecture given unlimited samples from distribution \(D\) and unlimited training compute?”</em></p>
+
+        <br>
+
+        <p>Our new formulation can be used as a subroutine to solve our old formulation (what is the smallest parameter count that gets zero loss under unlimited compute/data). To solve the current formulation, we can use the ideas from Pre-training under infinite compute to take the limit of a training algorithm’s loss as resources go to infinity. The main barrier is developing an algorithm that finds the best possible model for a specified architecture under unlimited resources, that is, an <em>asymptotically optimal distillation algorithm</em>. [TODO footnote about best of N?]</p>
+
+        <br>
+
+        <p>Our new problem statement also offers a different perspective on evaluating distillation algorithms under large compute instead of little compute. Typically, distillation improvements target training a student with as little compute as possible (cite Busbridge, other random optimizations). However, we would often be willing to spend additional train compute if it meant a smaller student that reduces future inference compute. By analyzing the asymptotics of distillation, we can develop algorithms that perform better in the large train compute regime, similar to how analyzing infinite compute limits for data efficiency improves large compute data efficiency.</p>
+
+        <br>
+
+        <p>Developing an asymptotically optimal distillation algorithm is quite tricky. We will see soon that simple first attempts do not look very promising.</p>
+
+        <h3>Infinite compute distillation challenge</h3>
+
+        <p>To sanity check a distillation algorithm, we propose a minimal test: fix the teacher to be a trained neural network and the learner to have the exact same architecture as the teacher. An asymptotically optimal distillation algorithm would achieve zero loss under infinite compute/data in this realizable setting whereas nonzero loss would imply that we have some work to do.</p>
+
+        <br>
+
+        <p>For our teacher, we first train a 30M parameter transformer on context length 16 DCLM data and fix it as our target distribution.</p>
+
+        <br>
+
+        <p>We want to train a student model of the exact same architecture as the target on samples from the target distribution. The student is allowed infinite samples from the target distribution as well as infinite training compute. To embody our broader goal of training models on natural data, we will disallow access to model internals (e.g. logits, weights, activations). You are however allowed to train surrogate teachers as an intermediate step as long as the final model is the same architecture as the teacher.</p>
+
+        <br>
+
+        <p>Our goal is to achieve the lowest KL on the target distribution, asking</p>
+
+        <br>
+
+        <p style="text-align: center"><em>Will our learning algorithm get zero error when there is no bottleneck on capacity, data, and compute?</em></p>
 
         <br>
 
         <p>This problem setting has been considered before in prior theory papers such as <cite><a href="https://proceedings.mlr.press/v70/tian17a.html">Tian et al, 2017</a></cite>, <cite><a href="https://proceedings.mlr.press/v80/safran18a/safran18a.pdf">Safran and Shamir, 2018</a></cite>, <cite><a href="https://arxiv.org/abs/2304.12794">Martinelli et al, 2023</a></cite>, etc. (Thanks Kaiyue for these pointers) Our novelty will be in the empirical treatment and later connection to description length in <a href="#motivation">Motivation</a>.</p>
-
-        <h3>Implications</h3>
-
-        <ol>
-            <li>Optimization: The challenge isolates the importance of optimization without any additional concerns of architecture expressivity and noise floors.</li>
-            <li>Distillation: Algorithms that perform well on this benchmark may transfer to more natural distillation settings. Also, there is a straightforward modification of changing teacher/student size, though this doesn't come with the guarantee of realizability.</li>
-            <li>Estimating parameter count: This challenge is a subpart of a larger research question described in <a href="#motivation">Motivation</a>. If your algorithm is correctly not overfit to the specific challenge, let's use it!</li>
-        </ol>
 
         <h3>Baselines</h3>
 
@@ -69,70 +103,32 @@
 
         <figure>
             <img src="../images/distillation-under-infinite-compute/adamw.png" alt="AdamW: tuning learning rate per token budget and KL vs. token budget" width="3563" height="1565" style="width: 100%;">
-            <figcaption style="font-style: italic;">Figure 1: Distillation with increasing tokens using tuned LR AdamW</figcaption>
+            <figcaption style="font-style: italic;"><a href="../images/distillation-under-infinite-compute/adamw.png">Figure 1</a>: Distillation with increasing tokens using tuned LR AdamW</figcaption>
         </figure>
 
         <p>Simple modifications on top of this algorithm such as using Muon and Hyperball bring down this asymptote slightly to 0.045 but don't address the fundamental issue.</p>
 
         <figure>
             <img src="../images/distillation-under-infinite-compute/muonh.png" alt="MuonH: tuning learning rate per token budget and KL vs. token budget" width="3563" height="1565" style="width: 100%;">
-            <figcaption style="font-style: italic;">Figure 2: Distillation with increasing tokens using tuned LR MuonH</figcaption>
+            <figcaption style="font-style: italic;"><a href="../images/distillation-under-infinite-compute/muonh.png">Figure 2</a>: Distillation with increasing tokens using tuned LR MuonH</figcaption>
         </figure>
 
         <p>We can also cheat a little bit by introducing logits. This reduces the AdamW asymptote 0.0340 but also doesn't fully solve the issue.</p>
 
         <figure>
             <img src="../images/distillation-under-infinite-compute/adamw-with-logits.png" alt="AdamW with logits: tuning learning rate per token budget and KL vs. token budget" width="3563" height="1565" style="width: 100%;">
-            <figcaption style="font-style: italic;">Figure 3: Distillation with increasing tokens using tuned LR AdamW with logits</figcaption>
+            <figcaption style="font-style: italic;"><a href="../images/distillation-under-infinite-compute/adamw-with-logits.png">Figure 3</a>: Distillation with increasing tokens using tuned LR AdamW with logits</figcaption>
         </figure>
 
-        <h3 id="motivation">Motivation</h3>
+        <h3>Conclusion</h3>
 
-        <p>The original motivation is a little roundabout.</p>
-
-        <br>
-
-        <p>We were researching what algorithms achieve optimal data efficiency. Many algorithms can achieve an asymptotic data efficiency rate of \(\frac{1}{n}\): linear regression, Solomonoff induction, etc. Meanwhile, there are many problems with lower bounds preventing \(\frac{1}{n}\) data efficiency rates, such as Kernel Density Estimation with a slowly decaying spectrum. Empirically, prior estimates of this exponent suggest \(\frac{1}{n^{0.23}}\) for infinite compute training algorithms (<cite><a href="https://arxiv.org/abs/2509.14786">Kim et al, 2025</a></cite>).</p>
+        <p>Asymptotically optimal distillation offers a new approach to estimate the description length of an underlying distribution. However, we show that current algorithms are not asymptotically optimal, failing to distill a student into itself. We are excited to see what can be done here!</p>
 
         <br>
 
-        <p>Though there isn't a clear boundary for problems with \(\frac{1}{n}\) algorithms, there is an intuitive separation governed by when the target distribution has finite description length. For example, linear regression is Bayesian inference over finite-dimensional linear hypothesis, Solomonoff induction is over finite-length programs, and KDE is over infinite-dimensional models (unless the spectra is somehow nice). This led us to the following conceptual question:</p>
-
-        <br>
-
-        <p style="text-align: center"><em>“Does a natural data distribution admit a finite description?”</em></p>
-
-        <br>
-
-        <p>However, when a modality has finite context \(L\) and finite vocab size \(V\), we are guaranteed that the distribution is finite: in the worst case it can be described as a \(V^L\) multinomial over all possible sequences. Therefore, it is more interesting to ask for the description length of a distribution assuming it is finite.</p>
-
-        <br>
-
-        <p>We can empirically operationalize this research question by grounding description length in transformers and scaling, asking</p>
-
-        <br>
-
-        <p style="text-align: center"><em>“For data distribution \(D\) and fixed model architecture with parameter count \(P\), what is the lowest loss this model can get?”</em></p>
-
-        <br>
-
-        <p>Under this format, it should be clear that our challenge is a slice of this problem statement when we know \(D\) itself can be written with at most \(P\) parameters and zero loss is achievable.</p>
-
-        <br>
-
-        <p>If we obtain an algorithm that can answer our empirical question (at the minimum passing our challenge), we can use the algorithm to estimate the tradeoff between representation capacity and loss on MNIST. In addition to the implications for distillation and optimization algorithms, building this tradeoff would give some insight into how complex our underlying data distributions actually are.</p>
-
-        <br>
-
-        <p>Thank you for reading, and feel free to reach out with any questions or thoughts!</p>
-
-        <br>
-
-        <p><i>Acknowledgements: Thank you to Kaiyue Wen, Andrew Ilyas, Steven Cao, and Minhak Song for helpful discussions.</i></p>
+        <p><em>Acknowledgements: Thank you to Kaiyue Wen, Andrew Ilyas, Steven Cao, Minhak Song, and Yoav Gelberg for helpful discussions.</em></p>
 
         <script src="../js/post.js"></script>
-
-        <!-- TODOs: maybe mention infinite/finite capacity connection -->
     </article>
 </body>
 
